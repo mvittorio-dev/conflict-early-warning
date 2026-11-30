@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "conflict-early-warning: Grid-cell conflict early-warning: PRIO-GRID style feature engineering on ACLED/UCDP event data, time-aware validation and calibrated escalation forecasts"
+authors:
+  - family-names: Vittorio
+    given-names: Michele
+    affiliation: "Center for Analytics, University of New Haven"
+version: 0.1.0
+date-released: "2026-12-01"
+license: MIT
+repository-code: "https://github.com/micvittorio-unh/conflict-early-warning"
+keywords: ["conflict-forecasting", "early-warning", "acled", "ucdp", "national-security", "forecasting", "calibration", "political-violence"]
