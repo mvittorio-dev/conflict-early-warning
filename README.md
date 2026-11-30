@@ -53,10 +53,10 @@ Forecasts are probabilities for **aggregate areas**, not predictions about indiv
 
 ## References
 
-- Hegre, H. et al. (2019). ViEWS: A political violence early-warning system. *Journal of Peace Research*, 56(2).
-- Tollefsen, A. F., Strand, H., & Buhaug, H. (2012). PRIO-GRID: A unified spatial data structure. *JPR*, 49(2).
-- Raleigh, C. et al. (2010). Introducing ACLED. *JPR*, 47(5).
-- Mueller, H., & Rauh, C. (2022). The hard problem of prediction for conflict prevention. *Journal of the European Economic Association*, 20(6).
+- Hegre, H., et al. (2019). ViEWS: A political violence early-warning system. *Journal of Peace Research*, 56(2), 155–174. https://doi.org/10.1177/0022343319823860
+- Tollefsen, A. F., Strand, H., & Buhaug, H. (2012). PRIO-GRID: A unified spatial data structure. *Journal of Peace Research*, 49(2), 363–374. https://doi.org/10.1177/0022343311431287
+- Raleigh, C., Linke, A., Hegre, H., & Karlsen, J. (2010). Introducing ACLED: An armed conflict location and event dataset. *Journal of Peace Research*, 47(5), 651–660. https://doi.org/10.1177/0022343310378914
+- Mueller, H., & Rauh, C. (2022). The hard problem of prediction for conflict prevention. *Journal of the European Economic Association*, 20(6), 2440–2467. https://doi.org/10.1093/jeea/jvac025
 
 ## Citation and license
 
