@@ -2,7 +2,7 @@
 
 **Grid-cell political-violence forecasting from open event data (ACLED, UCDP-GED, GDELT): leakage-free feature engineering, rolling-origin validation, calibrated probabilities and an honest comparison against the persistence baseline.**
 
-![CI](https://github.com/micvittorio-unh/conflict-early-warning/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/mvittorio-dev/conflict-early-warning/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 ![demo](docs/figures/conflict_early_warning.png)
@@ -63,4 +63,4 @@ Forecasts are probabilities for **aggregate areas**, not predictions about indiv
 See [`CITATION.cff`](CITATION.cff). MIT-licensed.
 
 ---
-Developed by **Michele Vittorio**, Center for Analytics, University of New Haven.
+Developed by **Michele Vittorio**.
