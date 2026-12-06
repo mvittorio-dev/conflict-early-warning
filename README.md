@@ -80,6 +80,8 @@ The writers are in `cew.geoout` (`write_geotiff`, `write_vector`, `polygons_from
 
 - Hegre, H., et al. (2019). ViEWS: A political violence early-warning system. *Journal of Peace Research*, 56(2), 155–174. https://doi.org/10.1177/0022343319823860
   The ViEWS system, whose grid-month forecasting and out-of-sample evaluation design this repo mirrors.
+- Hegre, H., et al. (2021). ViEWS2020: Revising and evaluating the ViEWS political Violence Early-Warning System. *Journal of Peace Research*, 58(3), 599–611. https://doi.org/10.1177/0022343320962157
+  The current ViEWS model suite and its evaluation, including how it scores against simple baselines; the more recent reference for the design this repo follows.
 - Tollefsen, A. F., Strand, H., & Buhaug, H. (2012). PRIO-GRID: A unified spatial data structure. *Journal of Peace Research*, 49(2), 363–374. https://doi.org/10.1177/0022343311431287
   PRIO-GRID, the 0.5° cell structure used as the spatial unit in `features.py`.
 - Raleigh, C., Linke, A., Hegre, H., & Karlsen, J. (2010). Introducing ACLED: An armed conflict location and event dataset. *Journal of Peace Research*, 47(5), 651–660. https://doi.org/10.1177/0022343310378914
