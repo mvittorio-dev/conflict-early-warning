@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "conflict-early-warning"
 version = "0.1.0"
-description = "Grid-cell conflict early-warning: PRIO-GRID style feature engineering on ACLED/UCDP event data, time-aware validation and calibrated escalation forecasts"
+description = "Grid-cell forecasts of political violence from ACLED/UCDP data, with leak-free validation, calibrated probabilities and a persistence baseline"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Michele Vittorio"}]
