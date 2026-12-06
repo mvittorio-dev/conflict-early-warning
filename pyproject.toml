@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "conflict-early-warning"
 version = "0.1.0"
-description = "Grid-cell forecasts of political violence from ACLED/UCDP data, with leak-free validation, calibrated probabilities and a persistence baseline"
+description = "Grid-cell forecasts of political violence from UCDP/ACLED event data, with leak-free validation, calibrated probabilities, persistence baselines and a real Horn of Africa example"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Michele Vittorio"}]
 requires-python = ">=3.10"
-keywords = ["conflict-forecasting", "early-warning", "acled", "ucdp", "national-security", "forecasting", "calibration", "political-violence"]
+keywords = ["conflict-forecasting", "early-warning", "acled", "ucdp", "national-security", "forecasting", "calibration", "political-violence", "prio-grid", "ucdp-ged", "horn-of-africa", "gis"]
 dependencies = [
   "numpy>=1.24",
   "pandas>=2.0",

@@ -10,3 +10,4 @@ data/raw/
 .DS_Store
 .description
 .topics
+!docs/sample_outputs/*.tif

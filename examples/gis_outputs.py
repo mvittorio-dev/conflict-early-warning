@@ -1,64 +1,81 @@
-"""Write the forecasts as PRIO-GRID-style GIS files and draw a map.
+"""Write the Horn of Africa forecasts as standard GIS files.
 
-    python examples/gis_outputs.py            # files in docs/sample_outputs, map in docs/figures
-    python examples/gis_outputs.py --quick    # small run into a temp folder
+    python examples/gis_outputs.py            # files into docs/sample_outputs
+    python examples/gis_outputs.py --quick    # 2019 only, into a temp folder (CI)
 
-Outputs (synthetic panel on 0.5° cells, placed at made-up coordinates, EPSG:4326):
-  forecast.tif        bands: p_event_next_month, observed, events_last_12m
-  forecast_cells.gpkg one polygon per cell with the forecast, the outcome and the static covariates
+Outputs (real UCDP GED 20.1 events on 0.5 degree PRIO-GRID cells, EPSG:4326):
+  forecast.tif           GeoTIFF over 33-51.5 E, 5 S-18 N; bands p_event_next_month,
+                         observed_next_month, events_last_12m, onset_candidate, pop_2010
+                         (NaN outside Ethiopia, Somalia, Kenya, Djibouti and Eritrea)
+  forecast_cells.gpkg    layers: forecast (one polygon per cell with forecast, outcome,
+                         baselines and covariates), events (UCDP events in the forecast
+                         month), countries (Natural Earth outlines)
+  forecasts_oos.parquet  every out-of-sample forecast (cell x month), joinable on gid
 """
 import argparse
 import pathlib
 import tempfile
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
+from cew.datasets import load_basemap
+from cew.geoout import grid_transform, write_geotiff, write_vector
+from cew.grid import RES, cells_gdf, gid_bounds, month_label
+from cew.pipeline import horn_forecasts
+
 ap = argparse.ArgumentParser()
-ap.add_argument("--quick", action="store_true", help="small run into a temp folder (CI)")
+ap.add_argument("--quick", action="store_true", help="2019 only, into a temp folder (CI)")
 args = ap.parse_args()
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = pathlib.Path(tempfile.mkdtemp()) if args.quick else ROOT / "docs" / "sample_outputs"
-FIG = OUT if args.quick else ROOT / "docs" / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
-TAGS = {"synthetic": "true", "source": ROOT.name, "note": "synthetic demo data with a made-up location"}
+LON0, LAT0, LON1, LAT1 = 33.0, -5.0, 51.5, 18.0
 
-from cew import build_panel_features, make_conflict_panel, rolling_origin_evaluate
-from cew.geoout import cells, grid_transform, write_geotiff, write_vector
+r = horn_forecasts(quick=args.quick)
+P, cells, events, X, y0 = r["P"], r["cells"], r["events"], r["X"], r["start_year"]
+tm = int(P.target_month.max())
+label = month_label(tm, y0)
+TAGS = {"source": "UCDP GED 20.1 (CC BY 4.0), WorldPop 2010 (CC BY 4.0), Natural Earth",
+        "grid": "PRIO-GRID 0.5 degree", "forecast_month": label,
+        "made_with_data_to": month_label(tm - 1, y0), "repository": ROOT.name}
 
-LON0, LAT1, RES = 30.0, 15.0, 0.5
-n, months = (18, 60) if args.quick else (30, 96)
-panel = make_conflict_panel(n, months, seed=4)
-X, y = build_panel_features(panel, horizon=1, static_cols=["pop_z", "mountains", "dist_border"])
-feats = [c for c in X.columns if c not in ("cell", "row", "col", "month")]
-_, P = rolling_origin_evaluate(X, y, feats, first_test_month=months // 2, step=6)
-last = P[P.month == P.month.max()]
-risk = np.full((n, n), np.nan); risk.flat[last.cell.to_numpy()] = last.p_model.to_numpy()
-obs = np.zeros((n, n)); obs.flat[last.cell.to_numpy()] = last.y.to_numpy()
-recent = panel[panel.month > panel.month.max() - 12].groupby("cell").events.sum()
-hist = np.zeros((n, n)); hist.flat[recent.index.to_numpy()] = recent.to_numpy()
+last = P[P.target_month == tm][["cell", "p_model", "y", "p_persist", "p_hist12", "onset"]]
+feat = X[X.month == tm - 1][["cell", "ev_12m"]]
+tab = (cells.merge(last, left_on="gid", right_on="cell").merge(feat, on="cell")
+       .drop(columns=["cell", "log_pop"])
+       .rename(columns={"p_model": "p_event", "y": "observed", "p_persist": "p_persistence",
+                        "p_hist12": "p_history12", "onset": "onset_candidate",
+                        "ev_12m": "events_last_12m"}))
+tab["onset_candidate"] = tab["onset_candidate"].astype(int)
+tab["forecast_month"] = label
 
-T = grid_transform(LON0, LAT1, RES)
-write_geotiff(OUT / "forecast.tif", np.stack([risk, obs, hist]).astype("float32"), T, "EPSG:4326",
-              band_names=["p_event_next_month", "observed", "events_last_12m"], nodata=np.nan, tags=TAGS)
-static = panel[panel.month == 0][["cell", "pop_z", "mountains", "dist_border"]]
-tab = last[["cell", "p_model", "y"]].merge(static, on="cell").assign(row=lambda d: d.cell // n, col=lambda d: d.cell % n)
-gdf = cells(tab.rename(columns={"p_model": "p_event", "y": "observed"}), T, "EPSG:4326")
-write_vector(gdf, OUT / "forecast_cells.gpkg", "forecast")
+# Raster: one pixel per PRIO-GRID cell, north-up.
+nrow, ncol = round((LAT1 - LAT0) / RES), round((LON1 - LON0) / RES)
+x0, _, _, y1 = gid_bounds(tab["gid"].to_numpy())
+ri = np.round((LAT1 - y1) / RES).astype(int)
+ci = np.round((x0 - LON0) / RES).astype(int)
+bands = ["p_event", "observed", "events_last_12m", "onset_candidate", "pop_2010"]
+stack = np.full((len(bands), nrow, ncol), np.nan, dtype="float32")
+for b, name in enumerate(bands):
+    stack[b, ri, ci] = tab[name].to_numpy()
+write_geotiff(OUT / "forecast.tif", stack, grid_transform(LON0, LAT1, RES), "EPSG:4326",
+              band_names=["p_event_next_month", "observed_next_month", "events_last_12m",
+                          "onset_candidate", "pop_2010"], nodata=np.nan, tags=TAGS)
 
-fig, ax = plt.subplots(1, 2, figsize=(13, 5.6))
-gdf.plot(column="p_event", ax=ax[0], cmap="Reds", vmin=0, vmax=1, legend=True, edgecolor="0.85", lw=0.2,
-         legend_kwds={"label": "P(event next month)", "shrink": 0.75})
-gdf[gdf.observed == 1].boundary.plot(ax=ax[0], color="black", lw=0.8)
-ax[0].set_title("Forecast for the last test month (black outline: violence observed)", fontsize=10)
-ext = (LON0, LON0 + n * RES, LAT1 - n * RES, LAT1)
-h = ax[1].imshow(np.log1p(hist), extent=ext, cmap="Greys"); plt.colorbar(h, ax=ax[1], shrink=0.75, label="log(1+events)")
-ax[1].set_title("Events in the previous 12 months", fontsize=10)
-for a in ax:
-    a.set_xlabel("longitude"); a.set_ylabel("latitude")
-fig.suptitle("Synthetic panel on PRIO-GRID-style 0.5° cells (coordinates are made up)", fontsize=10)
-fig.tight_layout(); fig.savefig(FIG / "forecast_map.png", dpi=120)
-print("wrote", sorted(p.name for p in OUT.iterdir()))
+# Vector: cells, the month's events, country outlines.
+gpkg = OUT / "forecast_cells.gpkg"
+gpkg.unlink(missing_ok=True)
+write_vector(cells_gdf(tab), gpkg, "forecast")
+ev = events[(events.date_start.dt.year == y0 + tm // 12) & (events.date_start.dt.month == tm % 12 + 1)]
+ev = ev.assign(date_start=ev.date_start.dt.strftime("%Y-%m-%d"), date_end=ev.date_end.dt.strftime("%Y-%m-%d"))
+import geopandas as gpd  # noqa: E402
+write_vector(gpd.GeoDataFrame(ev, geometry=gpd.points_from_xy(ev.longitude, ev.latitude),
+                              crs="EPSG:4326"), gpkg, "events")
+countries, _, _ = load_basemap()
+write_vector(countries, gpkg, "countries")
+
+oos = P.assign(forecast_month=[month_label(m, y0) for m in P.target_month]).rename(
+    columns={"cell": "gid", "y": "observed", "onset": "onset_candidate"})
+oos[["gid", "forecast_month", "observed", "p_model", "p_persist", "p_hist12",
+     "onset_candidate"]].round(5).to_parquet(OUT / "forecasts_oos.parquet", index=False)
+print("wrote", sorted(p.name for p in OUT.iterdir() if p.suffix in (".tif", ".gpkg", ".parquet")))

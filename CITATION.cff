@@ -9,4 +9,4 @@ version: 0.1.0
 date-released: "2026-12-01"
 license: MIT
 repository-code: "https://github.com/mvittorio-dev/conflict-early-warning"
-keywords: ["conflict-forecasting", "early-warning", "acled", "ucdp", "national-security", "forecasting", "calibration", "political-violence"]
+keywords: ["conflict-forecasting", "early-warning", "acled", "ucdp", "national-security", "forecasting", "calibration", "political-violence", "prio-grid", "ucdp-ged", "horn-of-africa"]

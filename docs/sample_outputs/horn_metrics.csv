@@ -1,0 +1,7 @@
+subset,model,auc,ap,brier,n_pos
+all cells,model,0.9054,0.3838,0.0206,1683
+all cells,persist,0.6437,0.1132,0.0376,1683
+all cells,hist12,0.8437,0.3309,0.0213,1683
+onsets only,model,0.7793,0.0342,0.0074,402
+onsets only,persist,0.5,0.0075,0.0075,402
+onsets only,hist12,0.5,0.0075,0.0075,402

@@ -1,0 +1,24 @@
+name,country,featurecla,pop_max,lon,lat
+Addis Ababa,Ethiopia,Admin-0 capital,3100000,38.6981,9.0353
+Nairobi,Kenya,Admin-0 capital,3010000,36.8147,-1.2814
+Sanaa,Yemen,Admin-0 capital,2008000,44.2046,15.3567
+Mogadishu,Somalia,Admin-0 capital,1100000,45.3647,2.0686
+Aden,Yemen,Admin-1 capital,1000000,45.0095,12.7797
+Djibouti,Djibouti,Admin-0 capital,923000,43.148,11.595
+Mombasa,Kenya,Admin-1 capital,882000,39.688,-4.0381
+Taizz,Yemen,Admin-1 capital,751000,44.0375,13.6064
+Asmara,Eritrea,Admin-0 capital,620802,38.9333,15.3333
+Hargeisa,Somaliland,Admin-0 capital,477876,44.0653,9.56
+Mbale,Uganda,Admin-1 region capital,402368,34.17,1.0904
+Kassala,Sudan,Admin-1 capital,401477,36.39,15.46
+Eldoret,Kenya,Populated place,353381,35.27,0.52
+Arusha,Tanzania,Admin-1 capital,341136,36.67,-3.36
+Jinja,Uganda,Admin-1 region capital,301619,33.1999,0.4404
+Dire Dawa,Ethiopia,Populated place,252279,41.86,9.59
+Berbera,Somaliland,Populated place,242344,45.0164,10.4355
+Bahir Dar,Ethiopia,Populated place,206748,37.3833,11.6001
+Gondar,Ethiopia,Admin-1 capital,156230,37.46,12.61
+Assab,Eritrea,Admin-1 capital,105496,42.73,13.01
+Mekele,Ethiopia,Admin-1 capital,95856,39.47,13.5
+Meru,Kenya,Populated place,47226,37.64,0.06
+Moroto,Uganda,Admin-1 region capital,371,34.64,2.5403
