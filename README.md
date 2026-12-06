@@ -51,6 +51,31 @@ ACLED (free for non-commercial use, registration required), UCDP Georeferenced E
 
 Forecasts are probabilities for aggregate areas, not predictions about individuals or groups. They should inform prevention, humanitarian preparedness and analytic attention. They must not be used to target people or communities. Event data carries reporting bias: media coverage is uneven across regions and over time.
 
+## Maps and GIS files
+
+`python examples/gis_outputs.py` writes the results as standard GIS files and draws the map below. Copies are in [`docs/sample_outputs/`](docs/sample_outputs/) (synthetic panel on 0.5° cells, placed at made-up coordinates, EPSG:4326).
+
+![map](docs/figures/forecast_map.png)
+
+| File | Contents |
+|---|---|
+| [`forecast.tif`](docs/sample_outputs/forecast.tif) | bands: p_event_next_month, observed, events_last_12m forecast_cells.gpkg one polygon per cell with the forecast, the outcome and the static covariates |
+
+The GeoTIFFs are tiled and compressed, with overviews and named bands. GeoPackages can hold several layers. Both open directly in ArcGIS Pro (Add Data, or drag into the map), QGIS (Layer > Add Layer, or drag and drop) and GeoLibre, and in Python:
+
+```python
+import rasterio
+with rasterio.open("docs/sample_outputs/forecast.tif") as src:
+    print(src.crs, src.descriptions)
+    band1 = src.read(1)
+
+import geopandas as gpd
+print(gpd.list_layers("docs/sample_outputs/forecast_cells.gpkg"))
+gdf = gpd.read_file("docs/sample_outputs/forecast_cells.gpkg")
+```
+
+The writers are in `cew.geoout` (`write_geotiff`, `write_vector`, `polygons_from_labels`), so you can produce the same outputs from your own data. They need `pip install ".[gis]"` (rasterio, geopandas, pyarrow).
+
 ## References
 
 - Hegre, H., et al. (2019). ViEWS: A political violence early-warning system. *Journal of Peace Research*, 56(2), 155–174. https://doi.org/10.1177/0022343319823860
