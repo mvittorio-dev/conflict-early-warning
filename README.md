@@ -149,6 +149,10 @@ gdf = gpd.read_file("docs/sample_outputs/forecast_cells.gpkg", layer="forecast")
 
 The writers are in `cew.geoout` (`write_geotiff`, `write_vector`, `polygons_from_labels`), so you can produce the same outputs from your own data. They need `pip install ".[gis]"` (rasterio, geopandas, pyarrow).
 
+## Learning with this repo
+
+If you are studying forecasting, this repo doubles as a course module: framing conflict as a prediction problem, rolling-origin validation and leakage, baselines and calibration. The questions and exercises are in [LEARNING.md](LEARNING.md), with answer sketches you can open after trying them. Corrections and better answers are welcome.
+
 ## References
 
 - Hegre, H., et al. (2019). ViEWS: A political violence early-warning system. *Journal of Peace Research*, 56(2), 155–174. https://doi.org/10.1177/0022343319823860
